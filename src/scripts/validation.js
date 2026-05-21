@@ -65,18 +65,20 @@ const setEventListeners = (formEl, config) => {
   const inputList = Array.from(formEl.querySelectorAll(config.inputSelector));
   const buttonEl = formEl.querySelector(config.submitButtonSelector);
 
-  toggleButtonState(inputList, buttonEl, config);
+  if (!buttonEl) return;
 
-  inputList.forEach((inputEl, config) => {
-    inputEl.addEventListener("input", function () {
-      checkInputValidity(formEl, inputEl, config);
+  toggleButtonState(inputList, buttonEl, config);
+  
+  inputList.forEach((inputEl) => {
+    inputEl.addEventListener("input", () => {
+      checkInputValidity(formEl, inputEl);
       toggleButtonState(inputList, buttonEl, config);
     });
   });
 };
-
 export const enableValidation = (config) => {
   const formList = document.querySelectorAll(config.formSelector);
+
   formList.forEach((formEl) => {
     setEventListeners(formEl, config);
   });
