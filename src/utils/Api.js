@@ -56,7 +56,7 @@ class Api {
   }
 
   toggleLike(cardId, isLiked) {
-    return fetch(`${this._baseUrl}/cards/likes/${cardId}`, {
+    return fetch(`${this._baseUrl}/cards/${cardId}/likes`, {
       method: isLiked ? "DELETE" : "PUT",
       headers: this._headers,
     }).then((res) => this._handleResponse(res));
@@ -78,7 +78,7 @@ class Api {
       body: JSON.stringify({
         avatar: data.avatar,
       }),
-    }).then(this._handleResponse);
+    }).then((res) => this._handleResponse(res));
   }
 }
 

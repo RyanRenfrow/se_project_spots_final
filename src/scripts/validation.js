@@ -10,17 +10,17 @@ export const settings = {
 const showInputError = (formEl, inputEl, errorMsg) => {
   const errorMsgID = inputEl.id + "-error";
   const errorMsgEl = formEl.querySelector("#" + errorMsgID);
+
   errorMsgEl.textContent = errorMsg;
   inputEl.classList.add(settings.inputErrorClass);
-  inputEl.classList.remove(settings.inputErrorClass);
 };
 
 const hideInputError = (formEl, inputEl) => {
   const errorMsgEl = formEl.querySelector(`#${inputEl.id}-error`);
-  errorMsgEl.textContent = "";
-  inputEl.classList.remove();
-};
 
+  errorMsgEl.textContent = "";
+  inputEl.classList.remove(settings.inputErrorClass);
+};
 const checkInputValidity = (formEl, inputEl) => {
   if (!inputEl.validity.valid) {
     showInputError(formEl, inputEl, inputEl.validationMessage);
@@ -55,10 +55,12 @@ export const disableButton = (buttonEl, config) => {
 
 export const resetValidation = (formEl, inputList, config) => {
   const buttonEl = formEl.querySelector(config.submitButtonSelector);
+
   inputList.forEach((input) => {
     hideInputError(formEl, input);
   });
-  disableButton(buttonEl, config);
+
+  toggleButtonState(inputList, buttonEl, config);
 };
 
 const setEventListeners = (formEl, config) => {
@@ -68,7 +70,7 @@ const setEventListeners = (formEl, config) => {
   if (!buttonEl) return;
 
   toggleButtonState(inputList, buttonEl, config);
-  
+
   inputList.forEach((inputEl) => {
     inputEl.addEventListener("input", () => {
       checkInputValidity(formEl, inputEl);
