@@ -8,7 +8,7 @@ class Api {
     if (res.ok) {
       return res.json();
     }
-    return Promise.reject(`Ошибка: ${res.status}`);
+    return Promise.reject(`Error: ${res.status}`);
   }
 
   addCard({ name, link }) {
@@ -48,6 +48,7 @@ class Api {
       }),
     }).then((res) => this._handleResponse(res));
   }
+
   deleteCard(cardId) {
     return fetch(`${this._baseUrl}/cards/${cardId}`, {
       method: "DELETE",
@@ -62,21 +63,12 @@ class Api {
     }).then((res) => this._handleResponse(res));
   }
 
-  updateAvatar(avatarUrl) {
+  editAvatar({ avatar }) {
     return fetch(`${this._baseUrl}/users/me/avatar`, {
       method: "PATCH",
       headers: this._headers,
       body: JSON.stringify({
-        avatar: avatarUrl,
-      }),
-    }).then((res) => this._handleResponse(res));
-  }
-  editAvatar(data) {
-    return fetch(`${this._baseUrl}/users/me/avatar`, {
-      method: "PATCH",
-      headers: this._headers,
-      body: JSON.stringify({
-        avatar: data.avatar,
+        avatar,
       }),
     }).then((res) => this._handleResponse(res));
   }

@@ -14,10 +14,15 @@ import plus from "../images/plus.svg";
 import Api from "../utils/Api.js";
 import { setButtonText } from "../utils/helpers.js";
 
-document.querySelector(".header__logo").src = logo;
-document.querySelector(".profile__avatar").src = avatar;
-document.querySelector(".profile__pencil-icon").src = pencil;
-document.querySelector(".profile__plus-icon").src = plus;
+const headerLogoEl = document.querySelector(".header__logo");
+const profileAvatarEl = document.querySelector(".profile__avatar");
+const profilePencilIconEl = document.querySelector(".profile__pencil-icon");
+const profilePlusIconEl = document.querySelector(".profile__plus-icon");
+
+headerLogoEl.src = logo;
+profileAvatarEl.src = avatar;
+profilePencilIconEl.src = pencil;
+profilePlusIconEl.src = plus;
 
 const api = new Api({
   baseUrl: "https://around-api.en.tripleten-services.com/v1",
@@ -27,58 +32,8 @@ const api = new Api({
   },
 });
 
-api
-  .getAppInfo()
-  .then(([cards, userInfo]) => {
-    console.log(cards);
-    console.log(userInfo);
-    profileNameEl.textContent = userInfo.name;
-    profileDescriptionEl.textContent = userInfo.about;
-    cards.forEach((cardData) => {
-      const cardElement = getCardElement(cardData);
-      cardsList.append(cardElement);
-    });
-  })
-  .catch((err) => {
-    console.log(err);
-  });
-
-enableValidation(settings);
-
-// const initialCards = [
-//   {
-//     name: "Golden Gate Bridge",
-//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/7-photo-by-griffin-wooldridge-from-pexels.jpg",
-//   },
-//   {
-//     name: "Val Thorens",
-//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/1-photo-by-moritz-feldmann-from-pexels.jpg",
-//   },
-//   {
-//     name: "Restaurant terrace",
-//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/2-photo-by-ceiline-from-pexels.jpg",
-//   },
-//   {
-//     name: "An outdoor cafe",
-//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/3-photo-by-tubanur-dogan-from-pexels.jpg",
-//   },
-//   {
-//     name: "A very long bridge, over the forest through the trees",
-//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/4-photo-by-maurice-laschet-from-pexels.jpg",
-//   },
-//   {
-//     name: "Tunnel with morning light",
-//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/5-photo-by-van-anh-nguyen-from-pexels.jpg",
-//   },
-//   {
-//     name: "Mountain house",
-//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/6-photo-by-moritz-feldmann-from-pexels.jpg",
-//   },
-// ];
-
 const editProfileBtn = document.querySelector(".profile__edit-btn");
 const editProfileModal = document.querySelector("#edit-profile-modal");
-const editProfileCloseBtn = editProfileModal.querySelector(".modal__close-btn");
 const editProfileForm = editProfileModal.querySelector(".modal__form");
 const editProfileNameInput = editProfileModal.querySelector(
   "#profile-name-input",
@@ -88,7 +43,6 @@ const editProfileDescriptionInput = editProfileModal.querySelector(
 );
 const newPostBtn = document.querySelector(".profile__add-btn");
 const newPostModal = document.querySelector("#new-post-modal");
-const newPostCloseBtn = newPostModal.querySelector(".modal__close-btn");
 const newPostSubmitBtn = newPostModal.querySelector(".modal__submit-btn");
 
 const profileNameEl = document.querySelector(".profile__name");
@@ -100,20 +54,18 @@ const linkInput = document.querySelector("#card-image-input");
 
 const modals = document.querySelectorAll(".modal");
 const previewModal = document.querySelector("#preview-modal");
-const previewModalClosedBtn = previewModal.querySelector(".modal__close-btn");
 const previewImageEl = previewModal.querySelector(".modal__image");
 const previewTitleEl = previewModal.querySelector(".modal__caption");
 
 // Avatar Elements
 const avatarEditBtn = document.querySelector(".profile__avatar-btn");
 const avatarEditModal = document.querySelector("#avatarEdit-modal");
-const avatarEditCloseBtn = avatarEditModal.querySelector(".modal__close-btn");
 const avatarEditForm = document.querySelector("#edit-avatar-form");
 const avatarLinkInput = document.querySelector("#avatar-image-input");
 
 //Delete Card Element
 const deleteModal = document.querySelector("#delete-modal");
-const deleteModalCloseBtn = deleteModal.querySelector(".modal__close-btn");
+const deleteForm = document.querySelector("#delete-form");
 const deleteModalDeleteBtn = deleteModal.querySelector(".modal__button_delete");
 const deleteModalCancelBtn = deleteModal.querySelector(".modal__button_cancel");
 
@@ -121,6 +73,25 @@ const cardTemplate = document
   .querySelector("#card-template")
   .content.querySelector(".card");
 const cardsList = document.querySelector(".cards__list");
+
+enableValidation(settings);
+
+function handleEscapeKey(event) {
+  if (event.key === "Escape") {
+    const activeModal = document.querySelector(".modal_is-opened");
+    closeModal(activeModal);
+  }
+}
+
+function openModal(modal) {
+  modal.classList.add("modal_is-opened");
+  document.addEventListener("keydown", handleEscapeKey);
+}
+
+function closeModal(modal) {
+  modal.classList.remove("modal_is-opened");
+  document.removeEventListener("keydown", handleEscapeKey);
+}
 
 function getCardElement(data) {
   const cardElement = cardTemplate.cloneNode(true);
@@ -151,7 +122,7 @@ function getCardElement(data) {
         );
       })
       .catch((err) => {
-        console.log(err);
+        console.error(err);
       });
   });
 
@@ -170,25 +141,11 @@ function getCardElement(data) {
   return cardElement;
 }
 
-deleteModalDeleteBtn.addEventListener("click", handleDeleteCard);
-deleteModalCancelBtn.addEventListener("click", () => {
-  closeModal(deleteModal);
-});
+function handleDeleteCard(event) {
+  event.preventDefault();
 
-deleteModalCloseBtn.addEventListener("click", () => {
-  closeModal(deleteModal);
-});
-
-modals.forEach((modal) => {
-  modal.addEventListener("mousedown", (event) => {
-    if (event.target.classList.contains("modal")) {
-      closeModal(modal);
-    }
-  });
-});
-
-function handleDeleteCard() {
-  const cardId = this.dataset.cardId;
+  const cardId = deleteModalDeleteBtn.dataset.cardId;
+  setButtonText(deleteModalDeleteBtn, true, "Deleting...", "Delete");
 
   api
     .deleteCard(cardId)
@@ -200,35 +157,14 @@ function handleDeleteCard() {
       closeModal(deleteModal);
     })
     .catch((err) => {
-      console.log(err);
+      console.error(err);
+    })
+    .finally(() => {
+      setButtonText(deleteModalDeleteBtn, false, "Deleting...", "Delete");
     });
 }
-function handleEscapeKey(event) {
-  if (event.key === "Escape") {
-    const activeModal = document.querySelector(".modal_is-opened");
-    closeModal(activeModal);
-  }
-}
 
-function openModal(modal) {
-  modal.classList.add("modal_is-opened");
-  document.addEventListener("keydown", handleEscapeKey);
-}
-
-function closeModal(modal) {
-  modal.classList.remove("modal_is-opened");
-  document.removeEventListener("keydown", handleEscapeKey);
-}
-
-newPostBtn.addEventListener("click", function () {
-  openModal(newPostModal);
-});
-
-newPostCloseBtn.addEventListener("click", function () {
-  closeModal(newPostModal);
-});
-
-editProfileBtn.addEventListener("click", function () {
+function handleEditProfileClick() {
   editProfileNameInput.value = profileNameEl.textContent;
   editProfileDescriptionInput.value = profileDescriptionEl.textContent;
   resetValidation(
@@ -237,18 +173,12 @@ editProfileBtn.addEventListener("click", function () {
     settings,
   );
   openModal(editProfileModal);
-  document.addEventListener("keydown", handleEscapeKey);
-});
-
-editProfileCloseBtn.addEventListener("click", function () {
-  closeModal(editProfileModal);
-  document.removeEventListener("keydown", handleEscapeKey);
-});
+}
 
 function handleEditProfileSubmit(evt) {
   evt.preventDefault();
 
-  const submitBtn = evt.submitter;
+  const submitBtn = editProfileForm.querySelector(".modal__submit-btn");
   setButtonText(submitBtn, true, "Saving...", "Save");
 
   api
@@ -262,7 +192,7 @@ function handleEditProfileSubmit(evt) {
       closeModal(editProfileModal);
     })
     .catch((err) => {
-      console.log(err);
+      console.error(err);
     })
     .finally(() => {
       setButtonText(submitBtn, false, "Saving...", "Save");
@@ -272,7 +202,7 @@ function handleEditProfileSubmit(evt) {
 function handleAddCardSubmit(evt) {
   evt.preventDefault();
 
-  const submitBtn = evt.submitter;
+  const submitBtn = addCardFormElement.querySelector(".modal__submit-btn");
   setButtonText(submitBtn, true, "Saving...", "Save");
 
   api
@@ -289,25 +219,17 @@ function handleAddCardSubmit(evt) {
       disableButton(newPostSubmitBtn, settings);
     })
     .catch((err) => {
-      console.log(err);
+      console.error(err);
     })
     .finally(() => {
       setButtonText(submitBtn, false, "Saving...", "Save");
     });
 }
 
-avatarEditBtn.addEventListener("click", () => {
-  openModal(avatarEditModal);
-});
-
-avatarEditCloseBtn.addEventListener("click", () => {
-  closeModal(avatarEditModal);
-});
-
-avatarEditForm.addEventListener("submit", (evt) => {
+function handleAvatarEditSubmit(evt) {
   evt.preventDefault();
 
-  const submitBtn = evt.submitter;
+  const submitBtn = avatarEditForm.querySelector(".modal__submit-btn");
   setButtonText(submitBtn, true, "Saving...", "Save");
 
   api
@@ -315,15 +237,57 @@ avatarEditForm.addEventListener("submit", (evt) => {
       avatar: avatarLinkInput.value,
     })
     .then((updatedUserInfo) => {
-      document.querySelector(".profile__avatar").src = updatedUserInfo.avatar;
+      profileAvatarEl.src = updatedUserInfo.avatar;
       closeModal(avatarEditModal);
+      avatarEditForm.reset();
     })
-    .catch(console.error)
+    .catch((err) => {
+      console.error(err);
+    })
     .finally(() => {
       setButtonText(submitBtn, false, "Saving...", "Save");
     });
+}
+
+api
+  .getAppInfo()
+  .then(([cards, userInfo]) => {
+    profileNameEl.textContent = userInfo.name;
+    profileDescriptionEl.textContent = userInfo.about;
+    profileAvatarEl.src = userInfo.avatar;
+    cards.forEach((cardData) => {
+      const cardElement = getCardElement(cardData);
+      cardsList.append(cardElement);
+    });
+  })
+  .catch((err) => {
+    console.error(err);
+  });
+
+deleteForm.addEventListener("submit", handleDeleteCard);
+deleteModalCancelBtn.addEventListener("click", () => {
+  closeModal(deleteModal);
+});
+
+modals.forEach((modal) => {
+  modal.addEventListener("mousedown", (event) => {
+    if (
+      event.target.classList.contains("modal") ||
+      event.target.classList.contains("modal__close-btn")
+    ) {
+      closeModal(modal);
+    }
+  });
+});
+
+newPostBtn.addEventListener("click", () => {
+  openModal(newPostModal);
+});
+editProfileBtn.addEventListener("click", handleEditProfileClick);
+avatarEditBtn.addEventListener("click", () => {
+  openModal(avatarEditModal);
 });
 
 editProfileForm.addEventListener("submit", handleEditProfileSubmit);
-
 addCardFormElement.addEventListener("submit", handleAddCardSubmit);
+avatarEditForm.addEventListener("submit", handleAvatarEditSubmit);
