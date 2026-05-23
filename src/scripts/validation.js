@@ -21,6 +21,7 @@ const hideInputError = (formEl, inputEl, config) => {
   errorMsgEl.textContent = "";
   inputEl.classList.remove(config.inputErrorClass);
 };
+
 const checkInputValidity = (formEl, inputEl, config) => {
   if (!inputEl.validity.valid) {
     showInputError(formEl, inputEl, inputEl.validationMessage, config);
@@ -78,6 +79,7 @@ const setEventListeners = (formEl, config) => {
     });
   });
 };
+
 export const enableValidation = (config) => {
   const formList = document.querySelectorAll(config.formSelector);
 

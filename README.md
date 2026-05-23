@@ -23,9 +23,11 @@ For the cards I used grid template over flex to have the layout form a proper co
 I also used rgb color method instead of hex and names as the rgb method mirrored figmas. Also to make it more uniform/consistent in VSCODE.
 I used the BEM Methodology in the project as well with the blocks, elements, and modifiers.
 
-My Video Presentation-
+Project Pitch Videos-
 
-https://drive.google.com/file/d/1jeOOpANUhNg1oMrUoGUaWqLNhyyntFup/view?usp=sharing
+[Spots pre javascript](https://drive.google.com/file/d/1jeOOpANUhNg1oMrUoGUaWqLNhyyntFup/view?usp=sharing)
+
+[Spots Sprint 9 Final Stage](https://drive.google.com/file/d/1G5ATnQ0VWygwtTWtImpacROdxH78nb4a/view?usp=drive_link)
 
 Link to my deployed project -
 
