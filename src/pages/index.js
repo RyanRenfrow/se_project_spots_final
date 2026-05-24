@@ -199,54 +199,66 @@ function handleEditProfileSubmit(evt) {
     });
 }
 
+function renderLoading(
+  isLoading,
+  button,
+  buttonText = "Save",
+  loadingText = "Saving...",
+) {
+  if (isLoading) {
+    button.textContent = loadingText;
+  } else {
+    button.textContent = buttonText;
+  }
+}
+
+function handleEditProfileSubmit(evt) {
+  handleSubmit(() => {
+    return api
+      .editProfileInfo({
+        name: editProfileNameInput.value,
+        about: editProfileDescriptionInput.value,
+      })
+      .then((updatedUserInfo) => {
+        profileNameEl.textContent = updatedUserInfo.name;
+        profileDescriptionEl.textContent = updatedUserInfo.about;
+        closeModal(editProfileModal);
+      });
+  }, evt);
+}
+
 function handleAddCardSubmit(evt) {
-  evt.preventDefault();
+  handleSubmit(() => {
+    return api
+      .addCard({
+        name: nameInput.value,
+        link: linkInput.value,
+      })
+      .then((newCard) => {
+        const cardElement = getCardElement(newCard);
+        cardsList.prepend(cardElement);
 
-  const submitBtn = addCardFormElement.querySelector(".modal__submit-btn");
-  setButtonText(submitBtn, true, "Saving...", "Save");
-
-  api
-    .addCard({
-      name: nameInput.value,
-      link: linkInput.value,
-    })
-    .then((newCard) => {
-      const cardElement = getCardElement(newCard);
-      cardsList.prepend(cardElement);
-
-      closeModal(newPostModal);
-      addCardFormElement.reset();
-      disableButton(newPostSubmitBtn, settings);
-    })
-    .catch((err) => {
-      console.error(err);
-    })
-    .finally(() => {
-      setButtonText(submitBtn, false, "Saving...", "Save");
-    });
+        closeModal(newPostModal);
+        disableButton(newPostSubmitBtn, settings);
+      });
+  }, evt);
 }
 
 function handleAvatarEditSubmit(evt) {
-  evt.preventDefault();
-
-  const submitBtn = avatarEditForm.querySelector(".modal__submit-btn");
-  setButtonText(submitBtn, true, "Saving...", "Save");
-
-  api
-    .editAvatar({
-      avatar: avatarLinkInput.value,
-    })
-    .then((updatedUserInfo) => {
-      profileAvatarEl.src = updatedUserInfo.avatar;
-      closeModal(avatarEditModal);
-      avatarEditForm.reset();
-    })
-    .catch((err) => {
-      console.error(err);
-    })
-    .finally(() => {
-      setButtonText(submitBtn, false, "Saving...", "Save");
-    });
+  handleSubmit(() => {
+    return api
+      .editAvatar({
+        avatar: avatarLinkInput.value,
+      })
+      .then((updatedUserInfo) => {
+        profileAvatarEl.src = updatedUserInfo.avatar;
+        closeModal(avatarEditModal);
+        disableButton(
+          avatarEditForm.querySelector(".modal__submit-btn"),
+          settings,
+        );
+      });
+  }, evt);
 }
 
 api

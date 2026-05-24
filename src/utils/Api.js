@@ -11,15 +11,20 @@ class Api {
     return Promise.reject(`Error: ${res.status}`);
   }
 
-  addCard({ name, link }) {
-    return fetch(`${this._baseUrl}/cards`, {
-      method: "POST",
+  _request(endpoint, options = {}) {
+    const finalOptions = {
       headers: this._headers,
-      body: JSON.stringify({
-        name,
-        link,
-      }),
-    }).then((res) => this._handleResponse(res));
+      ...options,
+    };
+    const url = `${this._baseUrl}${endpoint}`;
+    return fetch(url, finalOptions).then((res) => this._handleResponse(res));
+  }
+
+  addCard({ name, link }) {
+    return this._request(`/cards`, {
+      method: "POST",
+      body: JSON.stringify({ name, link }),
+    });
   }
 
   getAppInfo() {
@@ -27,50 +32,37 @@ class Api {
   }
 
   getUserInfo() {
-    return fetch(`${this._baseUrl}/users/me`, {
-      headers: this._headers,
-    }).then((res) => this._handleResponse(res));
+    return this._request(`/users/me`);
   }
 
   getInitialCards() {
-    return fetch(`${this._baseUrl}/cards`, {
-      headers: this._headers,
-    }).then((res) => this._handleResponse(res));
+    return this._request(`/cards`);
   }
 
   editProfileInfo({ name, about }) {
-    return fetch(`${this._baseUrl}/users/me`, {
+    return this._request(`/users/me`, {
       method: "PATCH",
-      headers: this._headers,
-      body: JSON.stringify({
-        name,
-        about,
-      }),
-    }).then((res) => this._handleResponse(res));
+      body: JSON.stringify({ name, about }),
+    });
   }
 
   deleteCard(cardId) {
-    return fetch(`${this._baseUrl}/cards/${cardId}`, {
+    return this._request(`/cards/${cardId}`, {
       method: "DELETE",
-      headers: this._headers,
-    }).then((res) => this._handleResponse(res));
+    });
   }
 
   toggleLike(cardId, isLiked) {
-    return fetch(`${this._baseUrl}/cards/${cardId}/likes`, {
+    return this._request(`/cards/${cardId}/likes`, {
       method: isLiked ? "DELETE" : "PUT",
-      headers: this._headers,
-    }).then((res) => this._handleResponse(res));
+    });
   }
 
   editAvatar({ avatar }) {
-    return fetch(`${this._baseUrl}/users/me/avatar`, {
+    return this._request(`/users/me/avatar`, {
       method: "PATCH",
-      headers: this._headers,
-      body: JSON.stringify({
-        avatar,
-      }),
-    }).then((res) => this._handleResponse(res));
+      body: JSON.stringify({ avatar }),
+    });
   }
 }
 
