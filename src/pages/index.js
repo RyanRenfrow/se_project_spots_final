@@ -11,46 +11,29 @@ import logo from "../images/logo.svg";
 import avatar from "../images/avatar.jpg";
 import pencil from "../images/pencil.svg";
 import plus from "../images/plus.svg";
+import Api from "../utils/Api.js";
+import { setButtonText } from "../utils/helpers.js";
 
-document.querySelector(".header__logo").src = logo;
-document.querySelector(".profile__avatar").src = avatar;
-document.querySelector(".profile__pencil-icon").src = pencil;
-document.querySelector(".profile__plus-icon").src = plus;
+const headerLogoEl = document.querySelector(".header__logo");
+const profileAvatarEl = document.querySelector(".profile__avatar");
+const profilePencilIconEl = document.querySelector(".profile__pencil-icon");
+const profilePlusIconEl = document.querySelector(".profile__plus-icon");
 
-const initialCards = [
-  {
-    name: "Golden Gate Bridge",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/7-photo-by-griffin-wooldridge-from-pexels.jpg",
+headerLogoEl.src = logo;
+profileAvatarEl.src = avatar;
+profilePencilIconEl.src = pencil;
+profilePlusIconEl.src = plus;
+
+const api = new Api({
+  baseUrl: "https://around-api.en.tripleten-services.com/v1",
+  headers: {
+    authorization: "2d5adfdc-c80e-4242-9244-5cdf43aaa96e",
+    "Content-Type": "application/json",
   },
-  {
-    name: "Val Thorens",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/1-photo-by-moritz-feldmann-from-pexels.jpg",
-  },
-  {
-    name: "Restaurant terrace",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/2-photo-by-ceiline-from-pexels.jpg",
-  },
-  {
-    name: "An outdoor cafe",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/3-photo-by-tubanur-dogan-from-pexels.jpg",
-  },
-  {
-    name: "A very long bridge, over the forest through the trees",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/4-photo-by-maurice-laschet-from-pexels.jpg",
-  },
-  {
-    name: "Tunnel with morning light",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/5-photo-by-van-anh-nguyen-from-pexels.jpg",
-  },
-  {
-    name: "Mountain house",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/6-photo-by-moritz-feldmann-from-pexels.jpg",
-  },
-];
+});
 
 const editProfileBtn = document.querySelector(".profile__edit-btn");
 const editProfileModal = document.querySelector("#edit-profile-modal");
-const editProfileCloseBtn = editProfileModal.querySelector(".modal__close-btn");
 const editProfileForm = editProfileModal.querySelector(".modal__form");
 const editProfileNameInput = editProfileModal.querySelector(
   "#profile-name-input",
@@ -60,7 +43,6 @@ const editProfileDescriptionInput = editProfileModal.querySelector(
 );
 const newPostBtn = document.querySelector(".profile__add-btn");
 const newPostModal = document.querySelector("#new-post-modal");
-const newPostCloseBtn = newPostModal.querySelector(".modal__close-btn");
 const newPostSubmitBtn = newPostModal.querySelector(".modal__submit-btn");
 
 const profileNameEl = document.querySelector(".profile__name");
@@ -72,57 +54,27 @@ const linkInput = document.querySelector("#card-image-input");
 
 const modals = document.querySelectorAll(".modal");
 const previewModal = document.querySelector("#preview-modal");
-const previewModalClosedBtn = previewModal.querySelector(".modal__close-btn");
 const previewImageEl = previewModal.querySelector(".modal__image");
 const previewTitleEl = previewModal.querySelector(".modal__caption");
+
+// Avatar Elements
+const avatarEditBtn = document.querySelector(".profile__avatar-btn");
+const avatarEditModal = document.querySelector("#avatarEdit-modal");
+const avatarEditForm = document.querySelector("#edit-avatar-form");
+const avatarLinkInput = document.querySelector("#avatar-image-input");
+
+//Delete Card Element
+const deleteModal = document.querySelector("#delete-modal");
+const deleteForm = document.querySelector("#delete-form");
+const deleteModalDeleteBtn = deleteModal.querySelector(".modal__button_delete");
+const deleteModalCancelBtn = deleteModal.querySelector(".modal__button_cancel");
 
 const cardTemplate = document
   .querySelector("#card-template")
   .content.querySelector(".card");
 const cardsList = document.querySelector(".cards__list");
 
-function getCardElement(data) {
-  const cardElement = cardTemplate.cloneNode(true);
-  const cardTitleEl = cardElement.querySelector(".card__title");
-  const cardImageEl = cardElement.querySelector(".card__image");
-  cardImageEl.src = data.link;
-  cardImageEl.alt = data.name;
-  cardTitleEl.textContent = data.name;
-
-  const cardLikeBtnEl = cardElement.querySelector(".card__like-button");
-  cardLikeBtnEl.addEventListener("click", () => {
-    cardLikeBtnEl.classList.toggle("card__like-button_active");
-  });
-
-  const cardDeleteBtnEl = cardElement.querySelector(".card__delete-button");
-  cardDeleteBtnEl.addEventListener("click", () => {
-    cardElement.remove();
-  });
-
-  cardImageEl.addEventListener("click", () => {
-    console.log("card");
-    previewImageEl.src = data.link;
-    previewImageEl.alt = data.name;
-    previewTitleEl.textContent = data.name;
-
-    openModal(previewModal);
-  });
-
-  previewModalClosedBtn.addEventListener("click", () => {
-    console.log("clicked");
-    previewModal.classList.remove("modal_is-opened");
-  });
-
-  return cardElement;
-}
-
-modals.forEach((modal) => {
-  modal.addEventListener("mousedown", (event) => {
-    if (event.target.classList.contains("modal")) {
-      closeModal(modal);
-    }
-  });
-});
+enableValidation(settings);
 
 function handleEscapeKey(event) {
   if (event.key === "Escape") {
@@ -141,15 +93,78 @@ function closeModal(modal) {
   document.removeEventListener("keydown", handleEscapeKey);
 }
 
-newPostBtn.addEventListener("click", function () {
-  openModal(newPostModal);
-});
+function getCardElement(data) {
+  const cardElement = cardTemplate.cloneNode(true);
+  cardElement.dataset.cardId = data._id;
 
-newPostCloseBtn.addEventListener("click", function () {
-  closeModal(newPostModal);
-});
+  const cardImageEl = cardElement.querySelector(".card__image");
+  const cardTitleEl = cardElement.querySelector(".card__title");
+  const cardLikeBtnEl = cardElement.querySelector(".card__like-button");
+  const cardDeleteBtnEl = cardElement.querySelector(".card__delete-button");
 
-editProfileBtn.addEventListener("click", function () {
+  cardImageEl.src = data.link;
+  cardImageEl.alt = data.name;
+  cardTitleEl.textContent = data.name;
+
+  cardLikeBtnEl.classList.toggle("card__like-button_active", data.isLiked);
+
+  cardLikeBtnEl.addEventListener("click", () => {
+    const isLiked = cardLikeBtnEl.classList.contains(
+      "card__like-button_active",
+    );
+
+    api
+      .toggleLike(data._id, isLiked)
+      .then((updatedCard) => {
+        cardLikeBtnEl.classList.toggle(
+          "card__like-button_active",
+          updatedCard.isLiked,
+        );
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+  });
+
+  cardDeleteBtnEl.addEventListener("click", () => {
+    deleteModalDeleteBtn.dataset.cardId = data._id;
+    openModal(deleteModal);
+  });
+
+  cardImageEl.addEventListener("click", () => {
+    previewImageEl.src = data.link;
+    previewImageEl.alt = data.name;
+    previewTitleEl.textContent = data.name;
+    openModal(previewModal);
+  });
+
+  return cardElement;
+}
+
+function handleDeleteCard(event) {
+  event.preventDefault();
+
+  const cardId = deleteModalDeleteBtn.dataset.cardId;
+  setButtonText(deleteModalDeleteBtn, true, "Deleting...", "Delete");
+
+  api
+    .deleteCard(cardId)
+    .then(() => {
+      const cardElement = document.querySelector(`[data-card-id="${cardId}"]`);
+      if (cardElement) {
+        cardElement.remove();
+      }
+      closeModal(deleteModal);
+    })
+    .catch((err) => {
+      console.error(err);
+    })
+    .finally(() => {
+      setButtonText(deleteModalDeleteBtn, false, "Deleting...", "Delete");
+    });
+}
+
+function handleEditProfileClick() {
   editProfileNameInput.value = profileNameEl.textContent;
   editProfileDescriptionInput.value = profileDescriptionEl.textContent;
   resetValidation(
@@ -157,43 +172,134 @@ editProfileBtn.addEventListener("click", function () {
     [editProfileNameInput, editProfileDescriptionInput],
     settings,
   );
-  editProfileModal.classList.add("modal_is-opened");
-  document.addEventListener("keydown", handleEscapeKey);
-});
-
-editProfileCloseBtn.addEventListener("click", function () {
-  closeModal(editProfileModal);
-  document.removeEventListener("keydown", handleEscapeKey);
-});
+  openModal(editProfileModal);
+}
 
 function handleEditProfileSubmit(evt) {
   evt.preventDefault();
-  profileNameEl.textContent = editProfileNameInput.value;
-  profileDescriptionEl.textContent = editProfileDescriptionInput.value;
-  closeModal(editProfileModal);
-  disableButton(newPostSubmitBtn, settings);
+
+  const submitBtn = editProfileForm.querySelector(".modal__submit-btn");
+  setButtonText(submitBtn, true, "Saving...", "Save");
+
+  api
+    .editProfileInfo({
+      name: editProfileNameInput.value,
+      about: editProfileDescriptionInput.value,
+    })
+    .then((updatedUserInfo) => {
+      profileNameEl.textContent = updatedUserInfo.name;
+      profileDescriptionEl.textContent = updatedUserInfo.about;
+      closeModal(editProfileModal);
+    })
+    .catch((err) => {
+      console.error(err);
+    })
+    .finally(() => {
+      setButtonText(submitBtn, false, "Saving...", "Save");
+    });
 }
 
+function renderLoading(
+  isLoading,
+  button,
+  buttonText = "Save",
+  loadingText = "Saving...",
+) {
+  if (isLoading) {
+    button.textContent = loadingText;
+  } else {
+    button.textContent = buttonText;
+  }
+}
+
+function handleEditProfileSubmit(evt) {
+  handleSubmit(() => {
+    return api
+      .editProfileInfo({
+        name: editProfileNameInput.value,
+        about: editProfileDescriptionInput.value,
+      })
+      .then((updatedUserInfo) => {
+        profileNameEl.textContent = updatedUserInfo.name;
+        profileDescriptionEl.textContent = updatedUserInfo.about;
+        closeModal(editProfileModal);
+      });
+  }, evt);
+}
+
+function handleAddCardSubmit(evt) {
+  handleSubmit(() => {
+    return api
+      .addCard({
+        name: nameInput.value,
+        link: linkInput.value,
+      })
+      .then((newCard) => {
+        const cardElement = getCardElement(newCard);
+        cardsList.prepend(cardElement);
+
+        closeModal(newPostModal);
+        disableButton(newPostSubmitBtn, settings);
+      });
+  }, evt);
+}
+
+function handleAvatarEditSubmit(evt) {
+  handleSubmit(() => {
+    return api
+      .editAvatar({
+        avatar: avatarLinkInput.value,
+      })
+      .then((updatedUserInfo) => {
+        profileAvatarEl.src = updatedUserInfo.avatar;
+        closeModal(avatarEditModal);
+        disableButton(
+          avatarEditForm.querySelector(".modal__submit-btn"),
+          settings,
+        );
+      });
+  }, evt);
+}
+
+api
+  .getAppInfo()
+  .then(([cards, userInfo]) => {
+    profileNameEl.textContent = userInfo.name;
+    profileDescriptionEl.textContent = userInfo.about;
+    profileAvatarEl.src = userInfo.avatar;
+    cards.forEach((cardData) => {
+      const cardElement = getCardElement(cardData);
+      cardsList.append(cardElement);
+    });
+  })
+  .catch((err) => {
+    console.error(err);
+  });
+
+deleteForm.addEventListener("submit", handleDeleteCard);
+deleteModalCancelBtn.addEventListener("click", () => {
+  closeModal(deleteModal);
+});
+
+modals.forEach((modal) => {
+  modal.addEventListener("mousedown", (event) => {
+    if (
+      event.target.classList.contains("modal") ||
+      event.target.classList.contains("modal__close-btn")
+    ) {
+      closeModal(modal);
+    }
+  });
+});
+
+newPostBtn.addEventListener("click", () => {
+  openModal(newPostModal);
+});
+editProfileBtn.addEventListener("click", handleEditProfileClick);
+avatarEditBtn.addEventListener("click", () => {
+  openModal(avatarEditModal);
+});
+
 editProfileForm.addEventListener("submit", handleEditProfileSubmit);
-
-addCardFormElement.addEventListener("submit", function (evt) {
-  evt.preventDefault();
-  const inputValue = {
-    name: nameInput.value,
-    link: linkInput.value,
-  };
-
-  nameInput.value = "";
-  linkInput.value = "";
-
-  const cardElement = getCardElement(inputValue);
-
-  cardsList.prepend(cardElement);
-
-  closeModal(newPostModal);
-});
-
-initialCards.forEach(function (item) {
-  const cardElement = getCardElement(item);
-  cardsList.append(cardElement);
-});
+addCardFormElement.addEventListener("submit", handleAddCardSubmit);
+avatarEditForm.addEventListener("submit", handleAvatarEditSubmit);
